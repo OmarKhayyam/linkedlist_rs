@@ -1,15 +1,35 @@
 mod mylist_v1;
-use crate::mylist_v1::LLNode;
+use crate::mylist_v1::*;
+mod mylist_v2;
+use crate::mylist_v2::*;
 
-fn main() {
-    let mut n = LLNode::new(1);
-    let mut head: Box<LLNode> = Box::new(n);
+fn calling_v1() {
+    let mut n = mylist_v1::LLNode::new(1);
+    let mut head: Box<mylist_v1::LLNode> = Box::new(n);
     println!("{}", head.get_data());
-    let mut m = LLNode::new(2);
-    let mut tail: Box<LLNode> = Box::new(m);
+    let mut m = mylist_v1::LLNode::new(2);
+    let mut tail: Box<mylist_v1::LLNode> = Box::new(m);
     if let Ok(return_value) = head.add_node(tail) {
         println!("Node value {} added.", head.get_next_node().expect("Error: Could not find next node, we may be on the last one.").get_data());
     } else {
         println!("New node could not be added.");
     }
+}
+
+fn calling_v2() {
+    let mut n = mylist_v2::LLNode::new(Data::MyInteger(1));
+    let mut head: Box<mylist_v2::LLNode> = Box::new(n);
+    println!("{}", head.get_data());
+    let mut m = mylist_v2::LLNode::new(Data::MyInteger(2));
+    let mut tail: Box<mylist_v2::LLNode> = Box::new(m);
+    if let Ok(return_value) = head.add_node(tail) {
+        println!("Node value {} added.", head.get_next_node().expect("Error: Could not find next node, we may be on the last one.").get_data());
+    } else {
+        println!("New node could not be added.");
+    }
+}
+
+fn main() {
+    calling_v1();
+    calling_v2();
 }
