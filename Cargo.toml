@@ -1,0 +1,13 @@
+[package]
+name = "linkedlist"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+
+[lints.rust]
+dead_code = "allow"
+unused_imports = "allow"
+unused_mut = "allow"
+unused_variables = "allow"
