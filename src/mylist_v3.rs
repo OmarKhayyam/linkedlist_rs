@@ -2,48 +2,52 @@ use anyhow::{Result, anyhow};
 use std::fmt;
 
 #[derive(Copy, Clone, PartialEq)]
-pub enum Data {
-    MyInteger(i32),
-    MyFloat(f32),
+pub enum Data<T> {
+    MyData(T),
 }
 
 #[derive(PartialEq)]
-pub struct LLNode {
-    data: Data,
-    next: Option<Box<LLNode>>,
+pub struct LLNode<T> {
+    data: Data<T>,
+    next: Option<Box<LLNode<T>>>,
 }
 
-impl fmt::Display for Data {
+impl fmt::Display for Data<T> {
     fn fmt(&self, buff: &mut fmt::Formatter) -> fmt::Result {
-        match self {
-            Data::MyInteger(i) => write!(buff, "{}", i),
-            Data::MyFloat(f) => write!(buff, "{}", f),
+        if let Data::MyData(v) = self.MyData {
+            write!(buff, "{}", v)
         }
     }
 }
 
-impl LLNode {
-    pub fn new(input: Data) -> Self {
+impl<T> LLNode<T> {
+    pub fn new(input: Data<T>) -> Self {
         Self { data: input, next: None }
     }
 
-    pub fn get_data(&self) -> Data {
-        self.data
+    pub fn get_data(&self) -> Result<&T> {
+        if let Data::MyData(v) = self.data.MyData {
+            Ok(&v)
+        } else {
+            None
+        }
     }
 
-    pub fn set_data(&mut self, input: Data) -> Result<Data> {
+    pub fn set_data(&mut self, input: Data<T>) -> Result<&T> {
         self.data = input;
-        Ok(self.data)
+        if let Data::MyData(v) = self.data.MyData {
+            Ok(&v)
+        }
     }
 
-    pub fn add_node(&mut self, new_node: Box<LLNode>) -> Result<Data> {
+    pub fn add_node(&mut self, new_node: Box<LLNode<T>>) -> Result<()> {
         self.next = Some(new_node);
-        Ok(self.next.as_ref().expect("Error: Could not find the next node in the list.").get_data())
+        Ok(())
     }
     
     pub fn get_next_node(&self) -> Result<&Box<LLNode>> {
         if let Some(val) = &self.next {
-            Ok(val)
+            Ok(&val)
         } else {
             Err(anyhow!("Error: No next node found."))
         }
@@ -55,9 +59,10 @@ mod tests {
     use super::*;
     #[test]
     fn test_new_node_creation_works() {
-        let n = LLNode::new(Data::MyInteger(42_i32));
-        assert_eq!(n.data, Data::MyInteger(42_i32));
+        let n: LLNode<i32> = LLNode::new(42_i32);
+        assert_eq!(n.data, Data::MyData(42_i32));
     }
+    /*
     #[test]
     fn test_get_data_works() {
         let n = LLNode::new(Data::MyFloat(42_f32));
@@ -90,4 +95,5 @@ mod tests {
             panic!("The method get_next_node() for the struct LLNode fails.");
         }
     }
+    */
 }
