@@ -1,7 +1,7 @@
 use anyhow::{Result, anyhow};
 use std::fmt;
 
-#[derive(Copy, Clone, PartialEq, Debug)]
+#[derive(Copy, Clone, PartialEq)]
 pub enum Data {
     MyInteger(i32),
     MyFloat(f32),
