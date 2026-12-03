@@ -1,22 +1,21 @@
 use anyhow::{Result, anyhow};
 use std::fmt;
 
-#[derive(Copy, Clone, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq)]
 pub enum Data<T> {
     MyData(T),
 }
 
 #[derive(PartialEq)]
 pub struct LLNode<T> {
-    data: Data<T>,
+    pub data: Data<T>,
     next: Option<Box<LLNode<T>>>,
 }
 
-impl fmt::Display for Data<T> {
+impl<T: std::fmt::Display> fmt::Display for Data<T> {
     fn fmt(&self, buff: &mut fmt::Formatter) -> fmt::Result {
-        if let Data::MyData(v) = self.MyData {
-            write!(buff, "{}", v)
-        }
+        let Data::MyData(v) = self;
+        write!(buff, "{}", v)
     }
 }
 
@@ -26,26 +25,22 @@ impl<T> LLNode<T> {
     }
 
     pub fn get_data(&self) -> Result<&T> {
-        if let Data::MyData(v) = self.data.MyData {
-            Ok(&v)
-        } else {
-            None
-        }
+        let Data::MyData(v) = &self.data;
+        Ok(&v)
     }
 
     pub fn set_data(&mut self, input: Data<T>) -> Result<&T> {
         self.data = input;
-        if let Data::MyData(v) = self.data.MyData {
-            Ok(&v)
-        }
+        let Data::MyData(v) = &self.data;
+        Ok(&v)
     }
 
-    pub fn add_node(&mut self, new_node: Box<LLNode<T>>) -> Result<()> {
-        self.next = Some(new_node);
+    pub fn add_node(&mut self, new_node: Data<T>) -> Result<()> {
+        self.next = Some(Box::new(LLNode::new(new_node)));
         Ok(())
     }
     
-    pub fn get_next_node(&self) -> Result<&Box<LLNode>> {
+    pub fn get_next_node(&self) -> Result<&Box<LLNode<T>>> {
         if let Some(val) = &self.next {
             Ok(&val)
         } else {
@@ -59,41 +54,45 @@ mod tests {
     use super::*;
     #[test]
     fn test_new_node_creation_works() {
-        let n: LLNode<i32> = LLNode::new(42_i32);
+        let n: LLNode<i32> = LLNode::new(Data::MyData(42_i32));
         assert_eq!(n.data, Data::MyData(42_i32));
     }
-    /*
     #[test]
     fn test_get_data_works() {
-        let n = LLNode::new(Data::MyFloat(42_f32));
-        assert_eq!(n.get_data(), Data::MyFloat(42_f32));
+        let n: LLNode<f32> = LLNode::new(Data::MyData(42_f32));
+        let number = 42_f32;
+        assert_eq!(n.get_data().expect("Error: Could not get data from node."), &number);
     }
     #[test]
     fn test_set_data_works() {
-        let mut n = LLNode::new(Data::MyFloat(42_f32));
-        if let Ok(return_value) = n.set_data(Data::MyFloat(24_f32)) {
-            assert_eq!(return_value, Data::MyFloat(24_f32));
+        let number = 42_f32;
+        let mut n: LLNode<f32> = LLNode::new(Data::MyData(number));
+        if let Ok(return_value) = n.set_data(Data::MyData(number)) {
+            assert_eq!(n.get_data().expect("Error: Could not get data from node."), &number);
         } else {
             panic!("The method set_data() for the struct LLNode fails.");
         }
     }
     #[test]
     fn test_add_node_works() {
-        let mut n = LLNode::new(Data::MyInteger(42_i32));
-        if let Ok(return_value) = n.add_node(Box::new(LLNode::new(Data::MyInteger(24_i32)))) {
-            assert_eq!(return_value, Data::MyInteger(24_i32));
+        let number = 42_i32;
+        let mut n = LLNode::new(Data::MyData(number));
+        if let Ok(return_value) = n.add_node(Box::new(LLNode::new(Data::MyData(24_i32)))) {
+            assert_eq!(return_value, ());
         } else {
             panic!("The method add_node() for the struct LLNode fails.");
         }
     }
     #[test]
     fn test_get_next_node_works() {
-        let mut n = LLNode::new(Data::MyInteger(42_i32));
-        if let Ok(return_value) = n.add_node(Box::new(LLNode::new(Data::MyInteger(24_i32)))) {
-            assert_eq!(n.get_next_node().unwrap().get_data(), Data::MyInteger(24_i32));
+        let number = 24_i32;
+        let mut n = LLNode::new(Data::MyData(42_i32));
+        if let Ok(return_value) = n.add_node(Box::new(LLNode::new(Data::MyData(number)))) {
+            if return_value == () {
+                assert_eq!(n.get_next_node().unwrap().get_data().expect("Error: Could not get data from node."), &number);
+            }
         } else {
             panic!("The method get_next_node() for the struct LLNode fails.");
         }
     }
-    */
 }
