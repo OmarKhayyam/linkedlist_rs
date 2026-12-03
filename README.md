@@ -1,1 +1,1 @@
-Please refer to this blog post to understand the code in this repo: https://github.com/OmarKhayyam/linkedlist_rs/tree/main
+# Please refer to this blog post to understand the code in this repo: [Rust: Implementing a list to store heterogenous payloads](https://medium.com/@drawoh201/implementing-a-list-to-store-payloads-of-heterogenous-data-types-5d9417c15a3f)
